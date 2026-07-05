@@ -62,15 +62,20 @@ const loginUser = async (req, res) => {
 
 const getMe = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select('-password');
+    const user = await User.findById(req.user._id)
+      .select('-password')
+      .populate('referredBy', 'name email');
     
     // Filter out expired points for wallet balance
     const rewards = await Reward.find({ user: user._id, status: 'CONFIRMED' });
     const activePoints = rewards
       .filter(r => r.expiresAt > new Date())
       .reduce((acc, r) => acc + r.points, 0);
+      
+    const referredUsers = await User.find({ referredBy: user._id })
+      .select('name email hasPlacedFirstOrder isReferralDisqualified createdAt');
     
-    res.json({ ...user.toObject(), walletBalance: activePoints });
+    res.json({ ...user.toObject(), walletBalance: activePoints, referredUsers });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

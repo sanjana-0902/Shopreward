@@ -5,6 +5,7 @@ const sendOrderConfirmation = async (user, order) => {
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST || 'smtp.example.com',
       port: process.env.SMTP_PORT || 587,
+      secure: Number(process.env.SMTP_PORT) === 465,
       auth: {
         user: process.env.SMTP_USER || 'test@example.com',
         pass: process.env.SMTP_PASS || 'pass',
